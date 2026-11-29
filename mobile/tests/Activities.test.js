@@ -60,4 +60,19 @@ describe('Activities screen integration', () => {
 
     expect(queryByText(section.title)).toBeNull();
   });
+
+  test('TC-108 displays a toast within 15 seconds when an activity fails to start', async () => {
+    const { getByText, findByText } = await render(<Activities />);
+
+    // Navigate to the Sound Activities
+    await fireEvent.press(getByText('Sound Activity 🔊'));
+
+    // Select the first sound activity
+    await fireEvent.press(getByText('Sound Activity 1'));
+
+    // Verify that an error toast appears
+    expect(
+        await findByText(/unable to start|failed to start/i, {}, { timeout: 15000 })
+    ).toBeTruthy();
+});
 });

@@ -45,8 +45,26 @@ Reflect: How many variables did you find that your code reads but the contract n
 Prove the repository is self-contained. Run the preflight harness against a fresh clone:
 
 chmod +x code/preflight.sh
-./code/preflight.sh . "<your documented setup command>" "<your smoke test command>"
-Whatever it reports missing, fix — either commit the file or declare the prerequisite in README.md. Re-run until it passes, then record the total time.
+`$ ./tools/preflight.sh . "cd mobile && ./script/setup" "cd mobile && ./script/smoke-test"`
+
+== PASSED ==
+setup: 33s   smoke: 1s   total: 34s
+
+- These results were also added into docs\deployment.md
 
 Reflect: What was not committed? There is almost always something. Say what it was, and how long your successor would have spent before figuring it out on their own.
-- 
+- Everything was committed.
+
+
+## Rep 7 — The secret hunt
+Search the working tree, then the history. The history is the part people skip and the part that matters.
+
+### working tree
+git ls-files | xargs grep -InE '(api[_-]?key|secret|passwd|password|token)\s*[:=]\s*["'\'']?[A-Za-z0-9_\-]{12,}' 2>/dev/null
+
+### every version of every file, ever
+git log -p --all | grep -nE '(api[_-]?key|secret|password|token)\s*[:=]' | head -50
+
+Reflect: What did you find, and how old is the commit? If you found nothing, say what you searched and why you believe the search was adequate — “I ran one grep” is not a clean bill of health.
+- I did not find anything from the first script and then the second script only found test data placeholders no real exposed credentails. I searched the working tree and the Git history and each did not present any exposed credentials and since these searches are so vast it is pretty adequate. 
+

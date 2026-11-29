@@ -286,7 +286,7 @@ activitiesBodyView: {
     zIndex: 1,
     bottom: 0,
     left: 0,
-    marginLeft: -24,
+    marginLeft: 0,
     marginBottom: 0,
   },
   bellyBreathingCircle: {

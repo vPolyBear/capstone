@@ -63,7 +63,7 @@ export default function Journal() {
 
         } catch (error) {
             console.error(error);
-            Alert.alert('An error occured when submitting the entry. Please try again later or try resubmitting the entry.');
+            Alert.alert('An error occured when submitting the entry. Please try again later or try resubmitting the entry in 5 seconds.');
         }
 
     };
@@ -90,7 +90,7 @@ export default function Journal() {
 
         } catch (error) {
             console.error(error);
-            Alert.alert('An error occurred when updating the edited entry. Please try again later.');
+            Alert.alert('An error occurred when updating the edited entry. Please try again later or try resubmitting the entry in 5 seconds.');
         }
     };
 

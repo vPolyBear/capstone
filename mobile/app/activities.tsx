@@ -12,6 +12,8 @@ import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from 'expo-au
 import Slider from '@react-native-community/slider';
 import { CountdownCircleTimer } from 'react-native-countdown-circle-timer';
 import { Svg, Path } from 'react-native-svg';
+import Toast from 'react-native-toast-message';
+import { AppState } from 'react-native';
 
 export default function Activities() {
     const [view, setView] = useState('listAllActivities');
@@ -46,9 +48,36 @@ export default function Activities() {
 
     const [paths, setPaths] = useState<{ points: string[]; color: string }[]>([]);
     const [currentPath, setCurrentPath] = useState<string[]>([]);
-
     const [colorOption, setColorOption] = useState("black");
+
+    const [isBoxBreathing, setIsBoxBreathing] = useState(false);
+    const [boxBreathingTime, setBoxBreathingTime] = useState(4);
+    const [isBellyBreathing, setIsBellyBreathing] = useState(false);
+    const [bellyBreathingPhase, setBellyBreathingPhase] = useState('Inhale');
+
     
+    const showActivityError = (activityName: string) => {
+        Toast.show({
+            type: 'error',
+            text1: `${activityName} couldn't start`,
+            text2: 'Something went wrong. Please try again.',
+            visibilityTime: 5000,
+        });
+    };
+
+    const [appIsActive, setAppIsActive] = useState(
+        AppState.currentState === 'active'
+    );
+
+    useEffect(() => {
+        const subscription = AppState.addEventListener('change', nextAppState => {
+            setAppIsActive(nextAppState === 'active');
+        });
+
+        return () => {
+            subscription.remove();
+        };
+    }, []);
 
     const changeColor = (color: string) => {
 
@@ -103,17 +132,25 @@ export default function Activities() {
         setTimerKey(prev => prev + 1);
         setTimerFinished(false);
         setIsPlaying(false);
-        alarmPlayer.pause();
-        alarmPlayer.seekTo(0);
+        try {
+            alarmPlayer.pause();
+            alarmPlayer.seekTo(0);
+        } catch (error) {
+            showActivityError('Self-care timer');
+        }
     };
 
     const toggleTimer = () => {
-        if (timerFinished) {
-            setTimerKey(prev => prev + 1);
-            setTimerFinished(false);
-            setIsPlaying(true);
-        } else {
-            setIsPlaying(prev => !prev);
+        try {
+            if (timerFinished) {
+                setTimerKey(prev => prev + 1);
+                setTimerFinished(false);
+                setIsPlaying(true);
+            } else {
+                setIsPlaying(prev => !prev);
+            }
+        } catch (error) {
+            showActivityError('Self-care timer');
         }
     };
 
@@ -156,18 +193,17 @@ export default function Activities() {
     const playerStatus2 = useAudioPlayerStatus(selectedPlayer2);
 
     useEffect(() => {
-        if (view === 'doSoundActivity2' && randomNoise) {
-            selectedPlayer2.seekTo(0);
-
-            if (shouldPlayNoise) {
+        try {
+            if (view === 'doSoundActivity2' && randomNoise && shouldPlayNoise && appIsActive) {
                 selectedPlayer2.play();
             } else {
                 selectedPlayer2.pause();
             }
-        } else {
-            selectedPlayer2.pause();
+        } catch (error) {
+            showActivityError('Noise activity');
+            setView('doSoundActivity');
         }
-    }, [selectedPlayer2, view, randomNoise, shouldPlayNoise]);
+    }, [selectedPlayer2, view, randomNoise, shouldPlayNoise, appIsActive]);
 
     const music = [
         { 
@@ -208,18 +244,17 @@ export default function Activities() {
     const playerStatus = useAudioPlayerStatus(selectedPlayer);
 
     useEffect(() => {
-        if (view === 'doSoundActivity1' && randomMusic) {
-            selectedPlayer.seekTo(0);
-
-            if (shouldPlayMusic) {
+        try {
+            if (view === 'doSoundActivity1' && randomMusic && shouldPlayMusic && appIsActive) {
                 selectedPlayer.play();
             } else {
                 selectedPlayer.pause();
             }
-        } else {
-            selectedPlayer.pause();
+        } catch (error) {
+            showActivityError('Music activity');
+            setView('doSoundActivity');
         }
-    }, [selectedPlayer, view, randomMusic, shouldPlayMusic]);
+    }, [selectedPlayer, view, randomMusic, shouldPlayMusic, appIsActive]);
 
     const shortSelfCare = [
         {
@@ -400,6 +435,8 @@ export default function Activities() {
     useEffect(() => {
         setAudioModeAsync({
             playsInSilentMode: true,
+        }).catch((error) => {
+            showActivityError('Audio setup');
         });
     }, []);
 
@@ -449,6 +486,9 @@ export default function Activities() {
         moveCircleForBoxBreathingVertically.setValue(0);
         moveCircleForBoxBreathingHorizontally.setValue(0);
 
+        setBoxBreathingTime(4);
+        setIsBoxBreathing(true);
+
         Animated.loop(
             Animated.sequence([
                 Animated.timing(moveCircleForBoxBreathingVertically, {
@@ -475,11 +515,42 @@ export default function Activities() {
                     useNativeDriver: true,
                 }),
             ]),
-            { iterations: 60 }
-        ).start();
+            { iterations: 15 }
+        ).start(({ finished }) => {
+            if (finished) {
+                setIsBoxBreathing(false);
+            }
+        });
     };
 
+    const resetBoxBreathingAnimation = () => {
+        moveCircleForBoxBreathingVertically.stopAnimation();
+        moveCircleForBoxBreathingHorizontally.stopAnimation();
+
+        moveCircleForBoxBreathingVertically.setValue(0);
+        moveCircleForBoxBreathingHorizontally.setValue(0);
+
+        setIsBoxBreathing(false);
+        setBoxBreathingTime(4);
+    };
+
+        useEffect(() => {
+            if (!isBoxBreathing) {
+                setBoxBreathingTime(4);
+                return;
+            }
+
+            const interval = setInterval(() => {
+                setBoxBreathingTime(prev => prev <= 1 ? 4 : prev - 1);
+            }, 1000);
+
+            return () => clearInterval(interval);
+        }, [isBoxBreathing]);
+
         const growCircleForBellyBreathingAnimation = () => {
+
+            setBellyBreathingPhase('Inhale');
+            setIsBellyBreathing(true);
 
             Animated.loop(
                 Animated.sequence([
@@ -495,9 +566,34 @@ export default function Activities() {
                         useNativeDriver: true,
                     }),
             ]),
-            { iterations: 60 }
-        ).start();
-    };
+            { iterations: 15 }
+            ).start(({ finished }) => {
+                if (finished) {
+                    setIsBellyBreathing(false);
+                }
+            });
+        };
+
+        const resetBellyBreathingAnimation = () => {
+            circleSize.stopAnimation();
+            circleSize.setValue(1);
+
+            setIsBellyBreathing(false);
+            setBellyBreathingPhase('Inhale');
+        };
+
+        useEffect(() => {
+            if (!isBellyBreathing) {
+                setBellyBreathingPhase('Inhale');
+                return;
+            }
+
+            const interval = setInterval(() => {
+                setBellyBreathingPhase(prev => prev === 'Inhale' ? 'Exhale' : 'Inhale');
+            }, 4000);
+
+            return () => clearInterval(interval);
+        }, [isBellyBreathing]);
         
 
     return (
@@ -628,22 +724,35 @@ export default function Activities() {
                         </ScrollView>
 
                         <View style={{alignItems: 'center', marginTop: 20}}>
-                            <View>
-                                <Animated.View style={[style.boxBreathingCircle, { transform: [{ translateY: moveCircleForBoxBreathingVertically }, { translateX: moveCircleForBoxBreathingHorizontally }] }]}>
+                            <Text style={{fontSize: 16, color: '#FFFFFF', position: 'absolute', top: 145, left: -55, transform: [{rotate: '-90deg'}], fontWeight:'bold', zIndex: 1, elevation: 1}}>Breathe In</Text>
+                            <Text style={{fontSize: 16, color: '#FFFFFF', position: 'absolute', top: -5, marginTop: 0, fontWeight:'bold', zIndex: 1, elevation: 1}}>Hold</Text>
+                            <Text style={{fontSize: 16, color: '#FFFFFF', position: 'absolute', top: 145, right: -60, transform: [{rotate: '90deg'}], fontWeight:'bold', zIndex: 1, elevation: 1}}>Breathe Out</Text>
+                            <Text style={{fontSize: 16, color: '#FFFFFF', position: 'absolute', bottom: 75,  fontWeight:'bold', zIndex: 1, elevation: 1}}>Hold</Text>
 
-                                </Animated.View>
-                                <View style={style.boxBreathingBox}>
+                            <View style={{alignItems: 'center', justifyContent:"center", alignSelf: 'center', width: 300, height: 300, marginTop: 20}}>
+                                <Animated.View style={[style.boxBreathingCircle, { transform: [{ translateY: moveCircleForBoxBreathingVertically }, { translateX: moveCircleForBoxBreathingHorizontally }] }]}/>
+                                <View style={[style.boxBreathingBox, {alignItems: 'center', justifyContent:"center"}]}>
+                                <Text style={{ color: "#FFFFFF", fontSize: 45, fontWeight: "bold", textAlign: "center" }}>
+                                    {boxBreathingTime}
+                                </Text>
                             </View>
                         </View>
-                            <View style={{alignItems: 'center', marginTop: 20}}>
-                                <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={moveCircleForBoxBreathingAnimation}>
+                            <View style={{alignItems: 'center', marginTop: 40}}>
+                                <Pressable disabled={isBoxBreathing} style={[style.button, { backgroundColor: '#099197' }]} 
+                                            onPress={() =>{ 
+                                            try {
+                                                moveCircleForBoxBreathingAnimation();
+                                            } catch (error) {
+                                                showActivityError('Box breathing activity');
+                                            }
+                                        }}>
                                     <Text style={style.buttonText}>Start Box Breathing Activity</Text>
                                 </Pressable>
                             </View>
                         </View>
 
                         <View style={{alignItems: 'center', paddingBottom: 75}}>
-                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => setView('doBreathingActivity')}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197' }]}  onPress={() => {setIsBoxBreathing(false); setView('doBreathingActivity'); resetBoxBreathingAnimation();}}>
                                 <Text style={style.buttonText}>Back</Text>
                             </Pressable>
                         </View>
@@ -658,23 +767,30 @@ export default function Activities() {
                     <View style={style.previewContainerView}>
                         <ScrollView style={[style.activitiesBodyView, { height: 100 }]} indicatorStyle='white'>
                             <Text style={{fontSize: 16, color: '#FFFFFF'}}>
-                                Lie on your back and place one hand on your chest and the other on your belly. Breathe in deeply through your nose, allowing your belly to rise, and exhale slowly through your mouth. Focus on your hand on your belly to feel the rise and fall for 5 minutes.
+                                Lie on your back and place one hand on your chest and the other on your belly. Breathe in deeply through your nose, allowing your belly to rise, and exhale slowly through your mouth. Focus on your hand on your belly to feel the rise and fall for 4 minutes.
                             </Text>
                         </ScrollView>
 
-                        <View style={{alignItems: 'center', marginTop: 20}}>
-                            <Animated.View style={[style.bellyBreathingCircle, { transform: [{ scale: circleSize }] }]}>
-                                    
-                            </Animated.View>
+                        <View style={{alignItems: 'center', justifyContent:"center", marginTop: 20, width: 275, height: 275}}>
+                            <Animated.View style={[style.bellyBreathingCircle, { transform: [{ scale: circleSize }], position:"absolute"}]}/>
+                            <Text style={{
+                                color: "#FFFFFF",
+                                fontSize: 25,
+                                fontWeight: "bold",
+                                textAlign: "center"
+                            }}>
+                                {bellyBreathingPhase}
+                            </Text>
+                        </View>
                             <View style={{alignItems: 'center', marginTop: 20}}>
-                                <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={growCircleForBellyBreathingAnimation}>
+                                <Pressable style={[style.button, { backgroundColor: '#099197' }]} disabled={isBellyBreathing} onPress={() => { try { growCircleForBellyBreathingAnimation(); } catch (error) { showActivityError('Belly breathing activity'); }}}>
                                     <Text style={style.buttonText}>Start Belly Breathing Activity</Text>
                                 </Pressable>
                             </View>
-                        </View>
+                        
 
                         <View style={{alignItems: 'center', paddingBottom: 75}}>
-                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => setView('doBreathingActivity')}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => {setIsBellyBreathing(false); setView('doBreathingActivity'); resetBellyBreathingAnimation();}}>
                                 <Text style={style.buttonText}>Back</Text>
                             </Pressable>
                         </View>
@@ -689,9 +805,7 @@ export default function Activities() {
                     <Text style={style.header}>Select A Sound Activity</Text>
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
-                            style={[style.activityBody]}
-                            onPress={() => { generateRandomMusic(); setView('doSoundActivity1'); setShouldPlayMusic(true); }}
-                        >
+                            style={[style.activityBody]} onPress={() => { try { generateRandomMusic(); setView('doSoundActivity1'); setShouldPlayMusic(true); } catch (error) { showActivityError('Music activity'); }}}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Sound Activity 1</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
@@ -700,9 +814,7 @@ export default function Activities() {
                     </View>
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
-                            style={[style.activityBody]}
-                            onPress={() => { generateRandomNoise(); setView('doSoundActivity2'); setShouldPlayNoise(true); }}
-                        >
+                            style={[style.activityBody]} onPress={() => { try { generateRandomNoise(); setView('doSoundActivity2'); setShouldPlayNoise(true); } catch (error) { showActivityError('Noise activity'); }}} >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Sound Activity 2</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
@@ -751,7 +863,13 @@ export default function Activities() {
                                     minimumValue={0}
                                     maximumValue={playerStatus.duration || 1}
                                     value={playerStatus.currentTime}
-                                    onSlidingComplete={(value) => selectedPlayer.seekTo(value)}
+                                    onSlidingComplete={(value) => {
+                                        try {
+                                            selectedPlayer.seekTo(value);
+                                        } catch (error) {
+                                            showActivityError('Music activity');
+                                        }
+                                    }}                                    
                                     minimumTrackTintColor="#FFFFFF"
                                     maximumTrackTintColor="#888888"
                                     thumbTintColor="#FFFFFF"
@@ -762,25 +880,31 @@ export default function Activities() {
                                         disabled={!randomMusic}
                                         style={[style.button, { backgroundColor: '#099197' }]}
                                         onPress={() => {
-                                            selectedPlayer.seekTo(0);
-                                            selectedPlayer.play();
-                                        }}
-                                    >
+                                            try {
+                                                selectedPlayer.seekTo(0);
+                                                selectedPlayer.play();
+                                            } catch (error) {
+                                                showActivityError('Music activity');
+                                            }
+                                        }}>
                                         <Text style={style.buttonText}>↻</Text>
                                     </Pressable>
 
                                     <Pressable
                                         style={[style.button, { backgroundColor: '#099197' }]}
                                         onPress={() => {
-                                            if (playerStatus.playing) {
-                                                setShouldPlayMusic(false);
-                                                selectedPlayer.pause();
-                                            } else {
-                                                setShouldPlayMusic(true);
-                                                selectedPlayer.play();
+                                            try {
+                                                if (playerStatus.playing) {
+                                                    setShouldPlayMusic(false);
+                                                    selectedPlayer.pause();
+                                                } else {
+                                                    setShouldPlayMusic(true);
+                                                    selectedPlayer.play();
+                                                }
+                                            } catch (error) {
+                                                showActivityError('Music activity');
                                             }
-                                        }}
-                                    >
+                                        }}>
                                         <Text style={style.buttonText}>
                                             {playerStatus.playing ? '| |' : '▶︎'}
                                         </Text>
@@ -794,7 +918,15 @@ export default function Activities() {
 
 
                             
-                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} onPress={() => { setShouldPlayMusic(true); generateRandomMusic(); }}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} 
+                                        onPress={() => {
+                                            try {
+                                                setShouldPlayMusic(true);
+                                                generateRandomMusic();
+                                            } catch (error) {
+                                                showActivityError('Music activity');
+                                            }
+                                        }}>
                                 <Text style={style.buttonText}>Generate New Music</Text>
                             </Pressable>
 
@@ -840,7 +972,13 @@ export default function Activities() {
                                     minimumValue={0}
                                     maximumValue={playerStatus2.duration || 1}
                                     value={playerStatus2.currentTime}
-                                    onSlidingComplete={(value) => selectedPlayer2.seekTo(value)}
+                                    onSlidingComplete={(value) => {
+                                        try {
+                                            selectedPlayer2.seekTo(value);
+                                        } catch (error) {
+                                            showActivityError('Noise activity');
+                                        }
+                                    }}                                  
                                     minimumTrackTintColor="#FFFFFF"
                                     maximumTrackTintColor="#888888"
                                     thumbTintColor="#FFFFFF"
@@ -851,25 +989,31 @@ export default function Activities() {
                                         disabled={!randomNoise}
                                         style={[style.button, { backgroundColor: '#099197' }]}
                                         onPress={() => {
-                                            selectedPlayer2.seekTo(0);
-                                            selectedPlayer2.play();
-                                        }}
-                                    >
+                                            try {
+                                                selectedPlayer2.seekTo(0);
+                                                selectedPlayer2.play();
+                                            } catch (error) {
+                                                showActivityError('Noise activity');
+                                            }
+                                        }}>
                                         <Text style={style.buttonText}>↻</Text>
                                     </Pressable>
 
                                     <Pressable
                                         style={[style.button, { backgroundColor: '#099197' }]}
                                         onPress={() => {
-                                            if (playerStatus2.playing) {
-                                                setShouldPlayNoise(false);
-                                                selectedPlayer2.pause();
-                                            } else {
-                                                setShouldPlayNoise(true);
-                                                selectedPlayer2.play();
+                                            try {
+                                                if (playerStatus2.playing) {
+                                                    setShouldPlayNoise(false);
+                                                    selectedPlayer2.pause();
+                                                } else {
+                                                    setShouldPlayNoise(true);
+                                                    selectedPlayer2.play();
+                                                }
+                                            } catch (error) {
+                                                showActivityError('Noise activity');
                                             }
-                                        }}
-                                    >
+                                        }}>
                                         <Text style={style.buttonText}>
                                             {playerStatus2.playing ? '| |' : '▶︎'}
                                         </Text>
@@ -878,7 +1022,15 @@ export default function Activities() {
 
                             </View>
 
-                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} onPress={() => { setShouldPlayNoise(true); generateRandomNoise(); }}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} 
+                                        onPress={() => {
+                                            try {
+                                                setShouldPlayNoise(true);
+                                                generateRandomNoise();
+                                            } catch (error) {
+                                                showActivityError('Noise activity');
+                                            }
+                                        }}>
                                 <Text style={style.buttonText}>Generate New Noises</Text>
                             </Pressable>
 
@@ -940,7 +1092,7 @@ export default function Activities() {
                             </Text>
                         </ScrollView>
 
-                        <View style={style.svgContainer} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true}>
+                        <View style={style.svgContainer} onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderMove={onTouchMove} onResponderRelease={onTouchEnd} onResponderTerminate={onTouchEnd}>
                             <Svg style={{ flex: 1 }}>
                                 {paths.map((item, index) => (
                                     <Path
@@ -1073,8 +1225,14 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { generateRandomInsideActivity(); setView('doPhysicalActivity1'); }}
-                        >
+                            onPress={() => {
+                                try {
+                                    generateRandomInsideActivity();
+                                    setView('doPhysicalActivity1');
+                                } catch (error) {
+                                    showActivityError('Indoor physical activity');
+                                }
+                            }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Physical Activity 1</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
@@ -1084,8 +1242,14 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { generateRandomOutsideActivity(); setView('doPhysicalActivity2'); }}
-                        >
+                            onPress={() => {
+                                try {
+                                    generateRandomOutsideActivity();
+                                    setView('doPhysicalActivity2');
+                                } catch (error) {
+                                    showActivityError('Outdoor physical activity');
+                                }
+                            }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Physical Activity 2</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
@@ -1120,7 +1284,14 @@ export default function Activities() {
                                     </View>
                                 </View>
                             )} 
-                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} onPress={generateRandomInsideActivity}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} 
+                                        onPress={() => {
+                                            try {
+                                                generateRandomInsideActivity();
+                                            } catch (error) {
+                                                showActivityError('Indoor physical activity');
+                                            }
+                                        }}>
                                 <Text style={[style.buttonText, {alignItems: 'flex-end'}]}>Generate New Activity</Text>
                             </Pressable>
                         </ScrollView>
@@ -1155,7 +1326,14 @@ export default function Activities() {
                                 
                                 </View>
                             )} 
-                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} onPress={generateRandomOutsideActivity}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 20 }]} 
+                                        onPress={() => {
+                                            try {
+                                                generateRandomOutsideActivity();
+                                            } catch (error) {
+                                                showActivityError('Outdoor physical activity');
+                                            }
+                                        }}>
                                 <Text style={style.buttonText}>Generate New Activity</Text>
                             </Pressable>
                         </ScrollView>
@@ -1176,8 +1354,15 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { generateRandomShortSelfCare(); resetTimer(); setView('doSelfCareActivity1'); }}
-                        >
+                            onPress={() => {
+                                try {
+                                    generateRandomShortSelfCare();
+                                    resetTimer();
+                                    setView('doSelfCareActivity1');
+                                } catch (error) {
+                                    showActivityError('Short self-care activity');
+                                }
+                            }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Self-Care Activity 1</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
@@ -1187,7 +1372,15 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { generateRandomLongSelfCare(); resetTimer(); setView('doSelfCareActivity2'); }}
+                            onPress={() => {
+                                try {
+                                    generateRandomLongSelfCare();
+                                    resetTimer();
+                                    setView('doSelfCareActivity2');
+                                } catch (error) {
+                                    showActivityError('Long self-care activity');
+                                }
+                            }}
                         >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>Self-Care Activity 2</Text>
@@ -1220,7 +1413,14 @@ export default function Activities() {
                                         </Text>
                                     </View>
                                 )} 
-                                <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 0}]} onPress={generateRandomShortSelfCare}>
+                                <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 0}]} 
+                                            onPress={() => {
+                                                try {
+                                                    generateRandomShortSelfCare();
+                                                } catch (error) {
+                                                    showActivityError('Short self-care activity');
+                                                }
+                                            }}>
                                     <Text style={style.buttonText}>Generate New Activity</Text>
                                 </Pressable>
                         
@@ -1233,7 +1433,7 @@ export default function Activities() {
                                 
                                 <CountdownCircleTimer
                                     key={timerKey}
-                                    isPlaying={isPlaying}
+                                    isPlaying={isPlaying && appIsActive}
                                     duration={900}
                                     size={200}
                                     colors={["#112f2c", "#96d1aa", "#099197", "#b71f57"]}
@@ -1242,8 +1442,12 @@ export default function Activities() {
                                         setTimerFinished(true);
                                         setIsPlaying(false);
 
-                                        alarmPlayer.seekTo(0);
-                                        alarmPlayer.play();
+                                        try {
+                                            alarmPlayer.seekTo(0);
+                                            alarmPlayer.play();
+                                        } catch (error) {
+                                            showActivityError('Self-care timer alarm');
+                                        }
 
                                         return { shouldRepeat: false };
                                     }}
@@ -1291,7 +1495,14 @@ export default function Activities() {
                                         </Text>
                                     </View>
                                 )} 
-                                <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 0}]} onPress={generateRandomLongSelfCare}>
+                                <Pressable style={[style.button, { backgroundColor: '#099197', marginTop: 0}]} 
+                                            onPress={() => {
+                                                try {
+                                                    generateRandomLongSelfCare();
+                                                } catch (error) {
+                                                    showActivityError('Long self-care activity');
+                                                }
+                                            }}>
                                     <Text style={style.buttonText}>Generate New Activity</Text>
                                 </Pressable>
                         
@@ -1304,7 +1515,7 @@ export default function Activities() {
                                 
                                 <CountdownCircleTimer
                                     key={timerKey}
-                                    isPlaying={isPlaying}
+                                    isPlaying={isPlaying && appIsActive}
                                     duration={1800}
                                     size={200}
                                     colors={["#112f2c", "#96d1aa", "#099197", "#b71f57"]}
@@ -1313,8 +1524,12 @@ export default function Activities() {
                                         setTimerFinished(true);
                                         setIsPlaying(false);
 
-                                        alarmPlayer.seekTo(0);
-                                        alarmPlayer.play();
+                                        try {
+                                            alarmPlayer.seekTo(0);
+                                            alarmPlayer.play();
+                                        } catch (error) {
+                                            showActivityError('Self-care timer alarm');
+                                        }
 
                                         return { shouldRepeat: false };
                                     }}
