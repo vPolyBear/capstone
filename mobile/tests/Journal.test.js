@@ -55,10 +55,103 @@ describe('Journal screen and SQLite integration', () => {
 
     await waitFor(() => {
       expect(alertSpy).toHaveBeenCalledWith(
-        'An error occured when submitting the entry. Please try again later or try resubmitting the entry.',
+        'An error occured when submitting the entry. Please try again later or try resubmitting the entry in 5 seconds.',
       );
     });
     expect(mockDb.prepare('SELECT COUNT(*) AS count FROM journal_entries').get().count).toBe(0);
+  });
+
+  test('TC-024 Journal screen opens successfully', async () => {
+    const { getByText } = await render(<Journal />);
+
+    await waitFor(() => {
+      expect(getByText('Write Journal Entry')).toBeTruthy();
+    });
+  });
+
+  test('TC-032 edits and saves an existing journal entry', async () => {
+    mockDb.prepare(
+      'INSERT INTO journal_entries (date, entry) VALUES (?, ?)'
+    ).run('2026-11-29', 'Original journal entry');
+
+    const { getByText, getByPlaceholderText, getAllByText } = await render(<Journal />);
+
+    await waitFor(() => {
+      expect(getByText('Original journal entry')).toBeTruthy();
+    });
+
+    // Open the entry's edit screen using the pencil icon.
+    const editButtons = getAllByText('');
+    await fireEvent.press(editButtons[0]);
+
+    await fireEvent.changeText(
+      getByPlaceholderText('Edit your journal entry'),
+      'Updated journal entry'
+    );
+
+    await fireEvent.press(getByText('Save Entry'));
+
+    await waitFor(() => {
+      expect(getByText('Updated journal entry')).toBeTruthy();
+    });
+
+    const savedEntry = mockDb.prepare(
+      'SELECT entry FROM journal_entries WHERE id = 1'
+    ).get();
+
+    expect(savedEntry.entry).toBe('Updated journal entry');
+
+    const count = mockDb.prepare(
+      'SELECT COUNT(*) AS count FROM journal_entries'
+    ).get();
+
+    expect(count.count).toBe(1);
+  });
+
+  test('TC-033 Journal screen can display existing entries', async () => {
+    mockDb.prepare(
+      'INSERT INTO journal_entries (date, entry) VALUES (?, ?)'
+    ).run('2026-11-29', 'Test journal entry');
+
+    const { getByText } = await render(<Journal />);
+
+    await waitFor(() => {
+      expect(getByText('Test journal entry')).toBeTruthy();
+    });
+  });
+
+  test('TC-034 keeps the original entry when editing fails', async () => {
+    mockDb.prepare(
+      'INSERT INTO journal_entries (date, entry) VALUES (?, ?)'
+    ).run('2026-11-29', 'Original journal entry');
+
+    const { getByText, getByPlaceholderText, getAllByText } = await render(<Journal />);
+
+    await waitFor(() => {
+      expect(getByText('Original journal entry')).toBeTruthy();
+    });
+
+    const editButtons = getAllByText('');
+    await fireEvent.press(editButtons[0]);
+
+    await fireEvent.changeText(
+      getByPlaceholderText('Edit your journal entry'),
+      'Updated journal entry'
+    );
+
+    mockDb.runAsync.mockRejectedValueOnce(new Error('Database unavailable'));
+
+    await fireEvent.press(getByText('Save Entry'));
+
+    await waitFor(() => {
+      expect(alertSpy).toHaveBeenCalled();
+    });
+
+    const savedEntry = mockDb.prepare(
+      'SELECT entry FROM journal_entries WHERE id = 1'
+    ).get();
+
+    expect(savedEntry.entry).toBe('Original journal entry');
   });
 
   hostileTest('hostile dataset entries persist exactly through the Journal screen and SQLite', async () => {

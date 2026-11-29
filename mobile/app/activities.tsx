@@ -193,16 +193,20 @@ export default function Activities() {
     const playerStatus2 = useAudioPlayerStatus(selectedPlayer2);
 
     useEffect(() => {
-        try {
-            if (view === 'doSoundActivity2' && randomNoise && shouldPlayNoise && appIsActive) {
-                selectedPlayer2.play();
-            } else {
-                selectedPlayer2.pause();
+        const playMusic = async () => {
+            try {
+                if (view === 'doSoundActivity2' && randomNoise && shouldPlayNoise && appIsActive) {
+                    await selectedPlayer2.play();
+                } else {
+                    selectedPlayer2.pause();
+                }
+            } catch (error) {
+                showActivityError('Noise activity');
+                setView('doSoundActivity');
             }
-        } catch (error) {
-            showActivityError('Noise activity');
-            setView('doSoundActivity');
-        }
+        };
+
+        playMusic();
     }, [selectedPlayer2, view, randomNoise, shouldPlayNoise, appIsActive]);
 
     const music = [
@@ -244,16 +248,20 @@ export default function Activities() {
     const playerStatus = useAudioPlayerStatus(selectedPlayer);
 
     useEffect(() => {
-        try {
-            if (view === 'doSoundActivity1' && randomMusic && shouldPlayMusic && appIsActive) {
-                selectedPlayer.play();
-            } else {
-                selectedPlayer.pause();
+        const playMusic = async () => {
+            try {
+                if (view === 'doSoundActivity1' && randomMusic && shouldPlayMusic && appIsActive) {
+                    await selectedPlayer.play();
+                } else {
+                    selectedPlayer.pause();
+                }
+            } catch (error) {
+                showActivityError('Music activity');
+                setView('doSoundActivity');
             }
-        } catch (error) {
-            showActivityError('Music activity');
-            setView('doSoundActivity');
-        }
+        };
+
+        playMusic();
     }, [selectedPlayer, view, randomMusic, shouldPlayMusic, appIsActive]);
 
     const shortSelfCare = [

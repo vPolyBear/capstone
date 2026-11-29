@@ -1,6 +1,28 @@
-import React from 'react';
-import { fireEvent, render } from '@testing-library/react-native';
-import { describe, expect, test } from '@jest/globals';
+import { AppState } from 'react-native';
+import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
+import { describe, expect, test, jest } from '@jest/globals';
+import Toast from 'react-native-toast-message';
+
+jest.mock('expo-audio', () => {
+  const mockPlayer = {
+    play: jest.fn(() => {
+      throw new Error('Audio playback failed');
+    }),
+    pause: jest.fn(),
+    seekTo: jest.fn(),
+  };
+
+  return {
+    useAudioPlayer: jest.fn(() => mockPlayer),
+    useAudioPlayerStatus: jest.fn(() => ({
+      playing: false,
+      currentTime: 0,
+      duration: 60,
+    })),
+    setAudioModeAsync: jest.fn().mockResolvedValue(undefined),
+  };
+});
+
 import Activities from '../app/activities';
 
 describe('Activities screen integration', () => {
@@ -61,18 +83,95 @@ describe('Activities screen integration', () => {
     expect(queryByText(section.title)).toBeNull();
   });
 
-  test('TC-108 displays a toast within 15 seconds when an activity fails to start', async () => {
-    const { getByText, findByText } = await render(<Activities />);
+  test('TC-036 displays a toast when an activity fails to start', async () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      AppState,
+      'currentState'
+    );
 
-    // Navigate to the Sound Activities
-    await fireEvent.press(getByText('Sound Activity 🔊'));
+    Object.defineProperty(AppState, 'currentState', {
+      configurable: true,
+      get: () => 'active',
+    });
 
-    // Select the first sound activity
-    await fireEvent.press(getByText('Sound Activity 1'));
+    const toastSpy = jest.spyOn(Toast, 'show');
 
-    // Verify that an error toast appears
-    expect(
-        await findByText(/unable to start|failed to start/i, {}, { timeout: 15000 })
-    ).toBeTruthy();
-});
+    try {
+      const { getByText } = await render(<Activities />);
+
+      await fireEvent.press(getByText('Sound Activity 🔊'));
+      await fireEvent.press(getByText('Sound Activity 1'));
+
+      await waitFor(() => {
+        expect(toastSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            type: 'error',
+            text1: "Music activity couldn't start",
+            text2: 'Something went wrong. Please try again.',
+          })
+        );
+      });
+    } finally {
+      toastSpy.mockRestore();
+
+      if (originalDescriptor) {
+        Object.defineProperty(AppState, 'currentState', originalDescriptor);
+      } else {
+        delete AppState.currentState;
+      }
+    }
+  }, 20000);
+
+  test('TC-037 keeps the activity open when returning to the app', async () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      AppState,
+      'currentState'
+    );
+
+    Object.defineProperty(AppState, 'currentState', {
+      configurable: true,
+      get: () => 'active',
+    });
+
+    const appStateListener = jest.fn();
+
+    const addListenerSpy = jest.spyOn(AppState, 'addEventListener')
+      .mockImplementation((event, callback) => {
+        if (event === 'change') {
+          appStateListener.mockImplementation(callback);
+        }
+
+        return { remove: jest.fn() };
+      });
+
+    const randomSpy = jest.spyOn(Math, 'random').mockReturnValue(0);
+
+    try {
+      const { getByText } = await render(<Activities />);
+
+      await fireEvent.press(getByText('Physical Activity 🌅'));
+      await fireEvent.press(getByText('Physical Activity 1'));
+
+      expect(getByText('Walk on a Treadmill')).toBeTruthy();
+
+      act(() => {
+        appStateListener('background');
+      });
+
+      act(() => {
+        appStateListener('active');
+      });
+
+      expect(getByText('Walk on a Treadmill')).toBeTruthy();
+    } finally {
+      addListenerSpy.mockRestore();
+      randomSpy.mockRestore();
+
+      if (originalDescriptor) {
+        Object.defineProperty(AppState, 'currentState', originalDescriptor);
+      } else {
+        delete AppState.currentState;
+      }
+    }
+  }, 20000);
 });
