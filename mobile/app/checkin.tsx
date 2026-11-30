@@ -45,8 +45,8 @@ export default function Checkin() {
                 Alert.alert(CHECK_IN_REQUIRED_FIELD_MESSAGES[missingField]);
                 return;
             }
-            const currentDate = new Date().toISOString();
             
+            const currentDate = new Date().toLocaleString('sv-SE');           
 
             await db.runAsync(
                 'INSERT INTO check_ins (date, stress_level, mood, physical_stress_location, physical_symptoms, hours_slept, water_consumed, eaten_recently, concentration_level, stress_cause, stress_duration) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -90,8 +90,8 @@ return (
     <View style={style.line}/>
 
         {/* Check-in options */}
-        <Text style={style.header}>From 1-10 how is your stress</Text>
-        <Text style={style.header}>1 = very mild - 10 = very bad</Text>
+        <Text style={style.header}>From 1-10 how is your stress*</Text>
+        <Text style={[style.header, {fontSize:15, fontWeight:'normal'}]}>1 = very mild - 10 = very bad</Text>
         <InputSpinner
             resetKey={spinnerResetKey}
             editable={false}
@@ -113,7 +113,7 @@ return (
 <View style={style.line}/>
 
 
-        <Text style={style.header}>What is your current mood?</Text>
+        <Text style={style.header}>What is your current mood?*</Text>
         <View style={style.pickerOutside}>
             <Picker selectedValue={form.mood ?? ""} onValueChange={value => setForm((prev) => ({...prev, mood: value === "" ? null : String(value) }))}>
                 <Picker.Item label="Select Mood" value=""/>
@@ -203,7 +203,7 @@ return (
 <View style={style.line}/>
 
         <Text style={style.header}>How much water have you drank today?</Text>
-        <Text style={style.header}>Measured in ounces</Text>
+        <Text style={[style.header, {fontSize:15, fontWeight:'normal'}]}>Measured in ounces</Text>
         <InputSpinner
             resetKey={spinnerResetKey}
             editable={false}
@@ -224,7 +224,7 @@ return (
         />
 <View style={style.line}/>
 
-        <Text style={style.header}>Have you eaten within the past 6 hours?</Text>
+        <Text style={style.header}>Have you eaten within the past 6 hours?*</Text>
         <Pressable style={style.radio} onPress={() => setForm({...form, eatenRecently: 1})}>
             <View style={style.radioCircle}>
                 {form.eatenRecently === 1 && ( 
@@ -244,8 +244,8 @@ return (
 
 <View style={style.line}/>
 
-        <Text style={style.header}>How easy does it feel to focus?</Text>
-        <Text style={style.header}>1 = very easy - 10 = very difficult</Text>
+        <Text style={style.header}>How easy does it feel to focus?*</Text>
+        <Text style={[style.header, {fontSize:15, fontWeight:'normal'}]}>1 = very easy - 10 = very difficult</Text>
         <InputSpinner
             resetKey={spinnerResetKey}
             editable={false}
@@ -294,7 +294,7 @@ return (
 <View style={style.line}/>
 
         <Text style={style.header}>How long has your stress been happening?</Text>
-        <Text style={style.header}>Measured with hours</Text>
+        <Text style={[style.header, {fontSize:15, fontWeight:'normal'}]}>Measured with hours</Text>
         <InputSpinner
             resetKey={spinnerResetKey}
             editable={false}

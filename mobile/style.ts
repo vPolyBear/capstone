@@ -322,8 +322,18 @@ activitiesBodyView: {
     borderColor: '#FFFFFF',
     borderWidth: 1,
   },
-  
-
+  homeButton: {
+    backgroundColor: '#112f2c',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 8,
+    marginTop: 16,
+    borderWidth: 1,
+    borderColor: '#ffffff',
+    width:150,
+    justifyContent:'center',
+    alignItems:'center'
+  },
   
     
 

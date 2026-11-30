@@ -1149,7 +1149,7 @@ export default function Activities() {
                         </Pressable>
 
                         <View style={{alignItems: 'center', paddingBottom: 75}}>
-                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => setView('doCreativeActivity')}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => { handleClearButtonClick(); setView('doCreativeActivity');}}>
                                 <Text style={style.buttonText}>Back</Text>
                             </Pressable>
                         </View>
@@ -1217,7 +1217,7 @@ export default function Activities() {
                         </Pressable>
 
                         <View style={{alignItems: 'center', paddingBottom: 75}}>
-                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => setView('doCreativeActivity')}>
+                            <Pressable style={[style.button, { backgroundColor: '#099197' }]} onPress={() => { handleClearButtonClick(); setView('doCreativeActivity');}}>
                                 <Text style={style.buttonText}>Back</Text>
                             </Pressable>
                         </View>
