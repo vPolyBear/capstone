@@ -1,1 +1,1 @@
-Stress Manager provides tools to help a stressed individual destress and understand their stress; it doesn’t provide complex tools or claim to cure anyone.
+Stress Manager provides tools to help a stressed individual de-stress and understand their stress; it doesn’t provide complex tools or claim to cure anyone.

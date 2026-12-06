@@ -77,8 +77,9 @@ export const DEVELOPMENT_SEED_SQL = `
                  concentration_level, stress_cause, stress_duration) AS (
     VALUES
       (4, 0, 6, 'worried', 'shoulders/traps', 'tense muscles', 6.5, 40, 1, 5, 'school', 12),
-      (14, 1, 4, 'calm', 'neck', 'fatigue', 8, 56, 1, 8, 'work', 4),
-      (24, 2, 8, 'nervous', 'chest', 'racing heart', 5, 28, 0, 3, 'deadline', 36)
+      (7, 1, 5, 'calm', 'neck', 'fatigue', 7, 48, 1, 6, 'work', 8),
+      (14, 2, 4, 'calm', 'neck', 'fatigue', 8, 56, 1, 8, 'work', 4),
+      (24, 3, 8, 'nervous', 'chest', 'racing heart', 5, 28, 0, 3, 'deadline', 36)
   )
   UPDATE check_ins AS existing
   SET stress_level = ((legacy_samples.stress_level + months.month_number + legacy_samples.sample_index - 2) % 10) + 1,
@@ -122,38 +123,26 @@ export const DEVELOPMENT_SEED_SQL = `
     AND existing.stress_cause = legacy_samples.stress_cause
     AND existing.stress_duration = legacy_samples.stress_duration;
 
-  UPDATE check_ins
-  SET concentration_level = CASE
-        WHEN stress_level = 5 AND mood = 'nervous' THEN 4
-        WHEN stress_level = 4 AND mood = 'worried' THEN 8
-        WHEN stress_level = 9 AND mood = 'frustrated' THEN 4
-      END,
-      stress_duration = NULL
-  WHERE date(date, 'localtime') IN (
-    date('now', 'start of year', '+9 months', '+4 days'),
-    date('now', 'start of year', '+9 months', '+14 days'),
-    date('now', 'start of year', '+9 months', '+24 days')
+  INSERT INTO check_ins (
+    date, stress_level, mood, physical_stress_location, physical_symptoms,
+    hours_slept, water_consumed, eaten_recently, concentration_level,
+    stress_cause, stress_duration
   )
-    AND physical_stress_location IS NULL
-    AND (
-      (stress_level = 5 AND mood = 'nervous' AND stress_cause = 'deadline')
-      OR (stress_level = 4 AND mood = 'worried' AND stress_cause = 'time')
-      OR (stress_level = 9 AND mood = 'frustrated' AND stress_cause = 'family')
-    );
+  SELECT datetime('now', 'start of month', '-1 month', '+7 days', '12 hours'),
+         5, 'calm', NULL, 'fatigue',
+         7, 48, 1, 6, 'work', NULL
+  WHERE NOT EXISTS (
+    SELECT 1 FROM check_ins
+    WHERE date(date, 'localtime') =
+      date('now', 'start of month', '-1 month', '+7 days')
+  );
 
   UPDATE check_ins
-  SET stress_duration = NULL
-  WHERE date(date, 'localtime') = date('now', 'start of month', '-1 month', '+7 days')
-    AND stress_level = 5
-    AND mood = 'calm'
-    AND physical_stress_location IS NULL
-    AND physical_symptoms = 'fatigue'
-    AND hours_slept = 7
-    AND water_consumed = 48
-    AND eaten_recently = 1
-    AND concentration_level = 6
-    AND stress_cause = 'work'
-    AND stress_duration = 8;
+  SET physical_stress_location = NULL,
+      stress_duration = NULL,
+      concentration_level = COALESCE(concentration_level, 6)
+  WHERE date(date, 'localtime') =
+    date('now', 'start of month', '-1 month', '+7 days');
 
   WITH RECURSIVE months(month_start, month_number) AS (
     SELECT date('now', 'start of year'), 1
@@ -166,8 +155,9 @@ export const DEVELOPMENT_SEED_SQL = `
           hours_slept, water_consumed, eaten_recently, concentration_level, stress_cause, stress_duration) AS (
     VALUES
       (4, 0, 6, 'shoulders/traps', 'tense muscles', 6.5, 40, 1, 5, 'school', 12),
-      (14, 1, 4, 'neck', 'fatigue', 8, 56, 1, 8, 'work', 4),
-      (24, 2, 8, 'chest', 'racing heart', 5, 28, 0, 3, 'deadline', 36)
+      (7, 1, 5, 'neck', 'fatigue', 7, 48, 1, 6, 'work', 8),
+      (14, 2, 4, 'neck', 'fatigue', 8, 56, 1, 8, 'work', 4),
+      (24, 3, 8, 'chest', 'racing heart', 5, 28, 0, 3, 'deadline', 36)
   )
   INSERT INTO check_ins (
     date, stress_level, mood, physical_stress_location, physical_symptoms,
@@ -206,22 +196,9 @@ export const DEVELOPMENT_SEED_SQL = `
   FROM months CROSS JOIN samples
   WHERE date(datetime(months.month_start, '+' || samples.day_offset || ' days', '12 hours')) <= date('now')
     AND NOT EXISTS (
-      SELECT 1
-      FROM check_ins
-      WHERE date(date, 'localtime') = date(datetime(months.month_start, '+' || samples.day_offset || ' days', '12 hours'))
-    );
-
-  UPDATE check_ins
-  SET physical_stress_location = NULL
-  WHERE date(date, 'localtime') IN (
-    date('now', 'start of year', '+9 months', '+4 days'),
-    date('now', 'start of year', '+9 months', '+14 days'),
-    date('now', 'start of year', '+9 months', '+24 days')
-  )
-    AND (
-      (stress_cause = 'deadline' AND stress_duration = 42)
-      OR (stress_cause = 'time' AND stress_duration = 37)
-      OR (stress_cause = 'family' AND stress_duration = 23)
+      SELECT 1 FROM check_ins
+      WHERE date(date, 'localtime') =
+        date(datetime(months.month_start, '+' || samples.day_offset || ' days', '12 hours'))
     );
 
   INSERT INTO check_ins (
@@ -229,13 +206,26 @@ export const DEVELOPMENT_SEED_SQL = `
     hours_slept, water_consumed, eaten_recently, concentration_level,
     stress_cause, stress_duration
   )
-  SELECT datetime('now', 'start of month', '-1 month', '+7 days', '12 hours'),
-         5, 'calm', NULL, 'fatigue',
+  SELECT datetime('now', 'start of year', '+9 months', '+7 days', '12 hours'),
+         5, 'worried', NULL, 'fatigue',
          7, 48, 1, 6, 'work', NULL
-  WHERE NOT EXISTS (
-    SELECT 1
-    FROM check_ins
-    WHERE date(date, 'localtime') = date('now', 'start of month', '-1 month', '+7 days')
+  WHERE date('now') >=
+    date('now', 'start of year', '+9 months', '+7 days')
+    AND NOT EXISTS (
+      SELECT 1 FROM check_ins
+      WHERE date(date, 'localtime') =
+        date('now', 'start of year', '+9 months', '+7 days')
+    );
+
+  UPDATE check_ins
+  SET physical_stress_location = NULL,
+      stress_duration = NULL,
+      concentration_level = COALESCE(concentration_level, 6)
+  WHERE date(date, 'localtime') IN (
+    date('now', 'start of year', '+9 months', '+4 days'),
+    date('now', 'start of year', '+9 months', '+7 days'),
+    date('now', 'start of year', '+9 months', '+14 days'),
+    date('now', 'start of year', '+9 months', '+24 days')
   );
 
   INSERT INTO journal_entries (
