@@ -693,7 +693,7 @@ export default function Activities() {
                             onPress={() => { setView('doBreathingActivity1'); }}
                         >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Breathing Activity 1</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Box Breathing</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -704,7 +704,7 @@ export default function Activities() {
                             onPress={() => { setView('doBreathingActivity2'); }}
                         >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Breathing Activity 2</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Belly Breathing</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -721,7 +721,7 @@ export default function Activities() {
             {view === 'doBreathingActivity1' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Breathing Activity 1</Text>
+                        <Text style={style.header}>Box Breathing</Text>
                     </View>
                     <View style={style.previewContainerView}>
                         <ScrollView style={[style.activitiesBodyView, { height: 50 }]} indicatorStyle='white'>
@@ -770,7 +770,7 @@ export default function Activities() {
             {view === 'doBreathingActivity2' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Breathing Activity 2</Text>
+                        <Text style={style.header}>Belly Breathing</Text>
                     </View>
                     <View style={style.previewContainerView}>
                         <ScrollView style={[style.activitiesBodyView, { height: 100 }]} indicatorStyle='white'>
@@ -815,7 +815,7 @@ export default function Activities() {
                         <Pressable 
                             style={[style.activityBody]} onPress={() => { try { generateRandomMusic(); setView('doSoundActivity1'); setShouldPlayMusic(true); } catch (error) { showActivityError('Music activity'); }}}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Sound Activity 1</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Music</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -824,7 +824,7 @@ export default function Activities() {
                         <Pressable 
                             style={[style.activityBody]} onPress={() => { try { generateRandomNoise(); setView('doSoundActivity2'); setShouldPlayNoise(true); } catch (error) { showActivityError('Noise activity'); }}} >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Sound Activity 2</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Noises</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -841,7 +841,7 @@ export default function Activities() {
             {view === 'doSoundActivity1' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Sound Activity 1</Text>
+                        <Text style={style.header}>Music</Text>
                     </View>
                     <View style={[style.previewContainerView, { minHeight: 150, justifyContent: 'space-between'}]}>
                         <ScrollView style={[style.activitiesBodyView, { height: 60, flexGrow: 0 }]} indicatorStyle='white'>
@@ -950,7 +950,7 @@ export default function Activities() {
             {view === 'doSoundActivity2' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Sound Activity 2</Text>
+                        <Text style={style.header}>Noises</Text>
                     </View>
                     <View style={[style.previewContainerView, { minHeight: 150, justifyContent: 'space-between'}]}>
                         <ScrollView style={[style.activitiesBodyView, { height: 60, flexGrow: 0 }]} indicatorStyle='white'>
@@ -1060,10 +1060,13 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { setView('doCreativeActivity1'); }}
-                        >
+                                onPress={() => {
+                                    setColorOption("black");
+                                    setView('doCreativeActivity1');
+                                }}                        
+                            >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Creative Activity 1</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Bright Colors Drawing</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1071,10 +1074,13 @@ export default function Activities() {
                     <View style={[style.previewContainer, {paddingTop: 10}]}>
                         <Pressable 
                             style={[style.activityBody]}
-                            onPress={() => { setView('doCreativeActivity2'); }}
-                        >
+                                onPress={() => {
+                                    setColorOption("black");
+                                    setView('doCreativeActivity2');
+                                }}                        
+                            >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Creative Activity 2</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Pastel Colors Drawing</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1091,12 +1097,12 @@ export default function Activities() {
             {view === 'doCreativeActivity1' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Creative Activity 1</Text>
+                        <Text style={style.header}>Bright Colors Drawing</Text>
                     </View>
                     <View style={style.previewContainerView}>
                         <ScrollView style={[style.activitiesBodyView, { height: 50}]} indicatorStyle='white'>
                             <Text style={{fontSize: 16, color: '#FFFFFF'}}>
-                                Draw your favorite animal using your favorite colors. Focus on the details and let your creativity flow.                            
+                                Ex. Draw your favorite animal using your favorite colors. Focus on the details and let your creativity flow.                            
                             </Text>
                         </ScrollView>
 
@@ -1159,12 +1165,12 @@ export default function Activities() {
             {view === 'doCreativeActivity2' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Creative Activity 2</Text>
+                        <Text style={style.header}>Pastel Colors Drawing</Text>
                     </View>
                     <View style={style.previewContainerView}>
                         <ScrollView style={[style.activitiesBodyView, { height: 50}]} indicatorStyle='white'>
                             <Text style={{fontSize: 16, color: '#FFFFFF'}}>
-                                Draw a flower using your favorite colors. Focus on the details and let your creativity flow.
+                                Ex. Draw a flower using your favorite colors. Focus on the details and let your creativity flow.
                             </Text>
                         </ScrollView>
 
@@ -1242,7 +1248,7 @@ export default function Activities() {
                                 }
                             }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Physical Activity 1</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Indoor Physical Activities</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1259,7 +1265,7 @@ export default function Activities() {
                                 }
                             }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Physical Activity 2</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Outdoor Physical Activities</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1276,7 +1282,7 @@ export default function Activities() {
             {view === 'doPhysicalActivity1' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Physical Activity 1</Text>
+                        <Text style={style.header}>Indoor Physical Activities</Text>
                     </View>
                     <View style={[style.previewContainerView]}>
                         <ScrollView style={[style.activitiesBodyView]} indicatorStyle='white'>
@@ -1317,7 +1323,7 @@ export default function Activities() {
             {view === 'doPhysicalActivity2' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Physical Activity 2</Text>
+                        <Text style={style.header}>Outdoor Physical Activities</Text>
                     </View>
                     <View style={[style.previewContainerView]}>
                         <ScrollView style={[style.activitiesBodyView]} indicatorStyle='white'>
@@ -1372,7 +1378,7 @@ export default function Activities() {
                                 }
                             }}>
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Self-Care Activity 1</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Short Self-Care Activities</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1391,7 +1397,7 @@ export default function Activities() {
                             }}
                         >
                                 <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, paddingHorizontal: 10 }}>
-                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Self-Care Activity 2</Text>
+                                    <Text style={{fontSize: 20, color: '#FFFFFF'}}>Long Self-Care Activities</Text>
                                     <Text style={{fontSize: 20, color: '#FFFFFF'}}>➔</Text>
                                 </View>
                         </Pressable>
@@ -1408,7 +1414,7 @@ export default function Activities() {
             {view === 'doSelfCareActivity1' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Self-Care Activity 1</Text>
+                        <Text style={style.header}>Short Self-Care Activities</Text>
                     </View>
                         <View style={[style.previewContainerView, { minHeight: 550, justifyContent: 'space-between'}]}> 
                             <View style={{alignItems: 'center'}}>                    
@@ -1490,7 +1496,7 @@ export default function Activities() {
             {view === 'doSelfCareActivity2' && (
                 <View>
                     <View style={{alignItems: 'center'}}>
-                        <Text style={style.header}>Self-Care Activity 2</Text>
+                        <Text style={style.header}>Long Self-Care Activities</Text>
                     </View>
                         <View style={[style.previewContainerView, { minHeight: 550, justifyContent: 'space-between'}]}> 
                             <View style={{alignItems: 'center'}}>                    

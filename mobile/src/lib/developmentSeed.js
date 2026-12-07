@@ -2,7 +2,7 @@ export const DEVELOPMENT_SEED_SQL = `
   INSERT INTO check_ins (
     date, stress_level, mood, eaten_recently, concentration_level
   )
-  SELECT CURRENT_TIMESTAMP, 10, 'tense', 1, 7
+  SELECT datetime('now', 'localtime'), 10, 'tense', 1, 7
   WHERE NOT EXISTS (SELECT 1 FROM check_ins);
 
   INSERT INTO check_ins (

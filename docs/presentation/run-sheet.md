@@ -11,22 +11,19 @@ The run sheet is the contract with the clock. Minutes must sum to 30:00 or less.
 
 ---
 
-
-| # | Section | Min | Cum | Slides | Key line (say this even if behind) | Behind? |
+| # | Section | Min | Cum | Slides | Key line | Behind? |
 |---|---|---:|---:|---|---|---|
-| 1 | Hook + what it is | | | | | KEEP |
-| 2 | Problem + user | | | | | KEEP |
-| 3 | Scope: committed vs. cut | | | | | KEEP |
-| 4 | Architecture picture | | | | | KEEP |
-| 5 | The two decisions that mattered | | | | | CUT one |
-| 6 | Live demo | | | | | KEEP |
-| 7 | Evidence: tests, defects, hours | | | | | KEEP |
-| 8 | What did not get done | | | | | KEEP |
-| 9 | Lessons / next 240 hours | | | | | CUT |
-| 10 | Questions | | | | | KEEP |
-| | **Total** | | | | | |
-
-
+| 1 |  Title + What is Stress Manager | 1.5 | 1:30 | 1–2 | "Stress Manager provides tools to help a stressed individual de-stress and understand their stress; it doesn’t provide complex tools or claim to cure anyone." | KEEP |
+| 2 | The Problem + Who Stress Manager is for | 3.0 | 4:30 | 3–5 | "This system will remove the problem of needing to download multiple apps to write, understand, and release stress and it will remove the struggle of trying to figure out the root of a stressor and mend it, without aid." | KEEP |
+| 3 | Scope: committed vs. cut | 2.5 | 7:00 | 6–7 | "Total Functional Requirements was 19 while the Total Committed To Must Requirements was 16 and I Shipped All 16 of these." | KEEP |
+| 4 | Architecture pictures and The Data Model | 3.0 | 10:00 | 8–9 | "3 diagrams, Context shows the outside interaction link, Container shows the overall struture for how the containers link and communicate, and Component highlights each of the main features" | KEEP |
+| 5 | Two decisions that mattered | 3.0 | 13:00 | 10–12 | "ADR-0002: Relational database that is easier for me to store and retrieve simple data locally. Works with Expo/ React Native." | CUT ADR-0004 |
+| 6 | Live demo | 7.0 | 20:00 | 13 | "Each of the MUST functional requirements are essentially fulfilled through each of the pages you'll see." | KEEP |
+| 7 | Verification | 1.5 | 21:30 | 14–16 | "There were 85 Total tests and 84 of them passed 1 was skipped because the hostile dataset test wasn't checked to be active." | KEEP |
+| 8 | Defect + What did not get done | 3.5 | 25:00 | 17 | "Everything got done except for getting the AI Analysis to produce a response within 25 seconds." | KEEP |
+| 9 | Honest Hours + Next 240 hours | 1.5 | 26:30 | 18 | "I under-estimated just how much work was needed weekly in order to complete each Milestone." | CUT |
+| 10 | Questions | 3.5 | 30:00 | 19–20 | — | KEEP |
+| | **Total** | **30.0** | **30:00** | 20 | | |
 
 ---
 

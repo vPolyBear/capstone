@@ -1,0 +1,5 @@
+| Not done | Why | Cost to finish |
+|---|---|---|
+| FR-AIA-01 (FR-AIA-01-AC1) & FR-AIA-04 (FR-AIA-04-AC1) & NFR-PERF-01 (NFR-PERF-01-AC1) AI Analysis isn't able to response back within twenty five seconds | This was tested for as long as possible in a variety of ways to improve the timing. Nothing ended up working. | ~15 hrs |
+| FR-AIA-01 (FR-AIA-01-AC2) & FR-AIA-04 (FR-AIA-04-AC2) The toast after the AI Analysis fails is dependent on the AI Analysis' timing so it takes longer than 30 seconds if the AI Analysis does so | This relies on DEF-001s timing. | ~1 hr after DEF-001 is fixed |
+| NFR-AVA-01 (NFR-AVA-01-AC1) The predetermined fallback response after the AI Analysis fails is dependent on the AI Analysis' timing so it takes longer than 30 seconds if the AI Analysis does so | This relies on DEF-001s timing. | ~1 hr after DEF-001 is fixed |

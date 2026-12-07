@@ -3,19 +3,19 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
-    "@expo/ui": "~58.0.30",
+    "@expo/ui": "~58.1.0",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-community/slider": "5.2.1",
     "@react-native-picker/picker": "^2.11.4",
     "@supabase/supabase-js": "^2.115.0",
-    "expo": "~58.1.0",
+    "expo": "~58.1.1",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-constants": "~58.0.13",
     "expo-font": "~58.0.12",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
-    "expo-router": "~58.0.33",
+    "expo-router": "~58.0.34",
     "expo-sqlite": "~58.0.18",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
@@ -51,7 +51,7 @@
     "typescript": "~6.0.3"
   },
   "overrides": {
-    "node-forge": "1.4.3",
+    "node-forge": "1.4.4",
     "ajv": "8.20.0",
     "diff": "8.0.4",
     "joi": "17.13.9",
@@ -59,10 +59,10 @@
     "tar": "7.5.22",
     "yaml": "2.9.1",
     "uuid": "11.1.1",
-    "minimatch": "11.0.5",
+    "minimatch": "11.0.10",
     "deepmerge": "4.1.2",
     "ts-deepmerge": "8.0.0",
-    "glob": "14.0.4"
+    "glob": "14.0.6"
   },
   "scripts": {
     "lint": "tsc --noEmit",

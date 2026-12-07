@@ -31,6 +31,13 @@ test('development seed inserts varied check-ins and journal entries once', () =>
     db.exec(DEVELOPMENT_SEED_SQL);
     const firstCheckInCount = db.prepare('SELECT COUNT(*) AS count FROM check_ins').get().count;
     const firstJournalEntryCount = db.prepare('SELECT COUNT(*) AS count FROM journal_entries').get().count;
+    const firstSeededCheckIn = db.prepare(`
+      SELECT date FROM check_ins
+      WHERE stress_level = 10 AND mood = 'tense'
+      ORDER BY id
+      LIMIT 1
+    `).get();
+    const localToday = db.prepare("SELECT date('now', 'localtime') AS date").get().date;
     const seededMonths = db.prepare(`
       SELECT COUNT(DISTINCT strftime('%m', date)) AS count
       FROM check_ins
@@ -75,6 +82,7 @@ test('development seed inserts varied check-ins and journal entries once', () =>
     expect(checkIn.mood).toBe('tense');
     expect(checkIn.eaten_recently).toBe(1);
     expect(checkIn.concentration_level).toBe(7);
+    expect(firstSeededCheckIn.date.slice(0, 10)).toBe(localToday);
 
     const journalEntry = db.prepare('SELECT * FROM journal_entries').get();
     expect(journalEntry.entry).toBe('School has been really stressful.');

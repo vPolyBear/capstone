@@ -117,7 +117,7 @@ function isValidJournalEntry(
   );
 }
 
-const GEMINI_TIMEOUT_MS = 300000;
+const GEMINI_TIMEOUT_MS = 140000;
 
 function withTimeout<T>(
   promise: Promise<T>,

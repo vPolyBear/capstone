@@ -89,20 +89,24 @@ describe('Overview screen and SQLite integration', () => {
     addCheckIn(today, 7);
     addCheckIn(anotherDay, 9);
     addCheckIn(previousMonth, 3);
+    const lateLocalDate = new Date(now.getFullYear(), now.getMonth(), 12, 23, 30).toISOString();
+    mockDb.prepare(`
+      INSERT INTO check_ins (
+        date, stress_level, mood, eaten_recently, concentration_level
+      ) VALUES (?, ?, ?, ?, ?)
+    `).run(lateLocalDate, 8, 'calm', 1, 6);
 
     const { getByText, findAllByTestId, queryByText } = await render(<Overview />);
     const stressChart = (await findAllByTestId('line-chart'))[0];
     expect(within(stressChart).getByText(`${String(today.getDate()).padStart(2, '0')}:7`)).toBeTruthy();
     expect(within(stressChart).getByText(`${String(anotherDay.getDate()).padStart(2, '0')}:9`)).toBeTruthy();
+    expect(within(stressChart).getByText('12:8')).toBeTruthy();
     expect(queryByText(`${String(previousMonth.getDate()).padStart(2, '0')}:3`)).toBeNull();
 
     await fireEvent.press(getByText('Year'));
     await waitFor(() => {
       expect(mockDb.getAllAsync).toHaveBeenCalledTimes(2);
-      expect(mockDb.getAllAsync.mock.calls[1][1]).toEqual([
-        `${now.getFullYear()}-01-01`,
-        `${now.getFullYear() + 1}-01-01`,
-      ]);
+      expect(mockDb.getAllAsync.mock.calls[1][0]).toBe('SELECT * FROM check_ins ORDER BY date ASC');
     });
 
     const updatedStressChart = (await findAllByTestId('line-chart'))[0];

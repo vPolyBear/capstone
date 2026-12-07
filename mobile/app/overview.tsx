@@ -4,7 +4,7 @@ import { Link } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { BarChart, LineChart, PieChart } from 'react-native-gifted-charts';
 import style from '../style';
-import { getTrendData } from '../src/lib/overviewData';
+import { getLocalDateKey, getTrendData } from '../src/lib/overviewData';
 
 type CheckIn = {
     date: string;
@@ -66,14 +66,19 @@ export default function Overview() {
             try {
                 
                 const rows = await db.getAllAsync<CheckIn>(
-                    `SELECT * FROM check_ins WHERE date(date, 'localtime') >= ? AND date(date, 'localtime') < ? ORDER BY date ASC`,
-                    [toLocalDateString(startDate), toLocalDateString(endDate)],
+                    'SELECT * FROM check_ins ORDER BY date ASC',
+                    [],
                 );
                 if (!isCurrent) {
                     return;
                 }
 
-                setCheckIns(rows);
+                const firstDate = toLocalDateString(startDate);
+                const endDateKey = toLocalDateString(endDate);
+                setCheckIns(rows.filter((row) => {
+                    const localDate = getLocalDateKey(row.date);
+                    return localDate >= firstDate && localDate < endDateKey;
+                }));
                 setLoadError(null);
 
             } catch (error: unknown) {

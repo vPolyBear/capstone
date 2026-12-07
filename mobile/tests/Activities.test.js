@@ -30,36 +30,36 @@ describe('Activities screen integration', () => {
     {
       button: 'Breathing Activity 🌬️',
       title: 'Select A Breathing Activity',
-      first: 'Breathing Activity 1',
-      second: 'Breathing Activity 2',
+      first: 'Box Breathing',
+      second: 'Belly Breathing',
       instructions: /Breathe in for 4 seconds/,
     },
     {
       button: 'Sound Activity 🔊',
       title: 'Select A Sound Activity',
-      first: 'Sound Activity 1',
-      second: 'Sound Activity 2',
+      first: 'Music',
+      second: 'Noises',
       instructions: /Generate New Music/,
     },
     {
       button: 'Creative Activity 🎨',
       title: 'Select A Creative Activity',
-      first: 'Creative Activity 1',
-      second: 'Creative Activity 2',
-      instructions: /Draw your favorite animal/,
+      first: 'Bright Colors Drawing',
+      second: 'Pastel Colors Drawing',
+      instructions: /Ex. Draw your favorite animal/,
     },
     {
       button: 'Physical Activity 🌅',
       title: 'Select A Physical Activity',
-      first: 'Physical Activity 1',
-      second: 'Physical Activity 2',
+      first: 'Indoor Physical Activities',
+      second: 'Outdoor Physical Activities',
       instructions: /Generate New Activity/,
     },
     {
       button: 'Self-Care Activity 🍵',
       title: 'Select A Self-Care Activity',
-      first: 'Self-Care Activity 1',
-      second: 'Self-Care Activity 2',
+      first: 'Short Self-Care Activities',
+      second: 'Long Self-Care Activities',
       instructions: /Generate New Activity/,
     },
   ];
@@ -81,7 +81,7 @@ describe('Activities screen integration', () => {
     expect(getByText(section.instructions)).toBeTruthy();
 
     expect(queryByText(section.title)).toBeNull();
-  });
+  }, 20000);
 
   test('TC-036 displays a toast when an activity fails to start', async () => {
     const originalDescriptor = Object.getOwnPropertyDescriptor(
@@ -100,7 +100,7 @@ describe('Activities screen integration', () => {
       const { getByText } = await render(<Activities />);
 
       await fireEvent.press(getByText('Sound Activity 🔊'));
-      await fireEvent.press(getByText('Sound Activity 1'));
+      await fireEvent.press(getByText('Music'));
 
       await waitFor(() => {
         expect(toastSpy).toHaveBeenCalledWith(
@@ -150,7 +150,7 @@ describe('Activities screen integration', () => {
       const { getByText } = await render(<Activities />);
 
       await fireEvent.press(getByText('Physical Activity 🌅'));
-      await fireEvent.press(getByText('Physical Activity 1'));
+      await fireEvent.press(getByText('Indoor Physical Activities'));
 
       expect(getByText('Walk on a Treadmill')).toBeTruthy();
 

@@ -46,7 +46,7 @@ export default function Checkin() {
                 return;
             }
             
-            const currentDate = new Date().toLocaleString('sv-SE');           
+            const currentDate = new Date().toISOString();
 
             await db.runAsync(
                 'INSERT INTO check_ins (date, stress_level, mood, physical_stress_location, physical_symptoms, hours_slept, water_consumed, eaten_recently, concentration_level, stress_cause, stress_duration) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',

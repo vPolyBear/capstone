@@ -5,6 +5,22 @@ export type TrendDataPoint = {
     label: string;
 };
 
+export function getLocalDateKey(dateValue: string): string {
+    if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(dateValue)) {
+        return dateValue.slice(0, 10);
+    }
+
+    const date = new Date(dateValue);
+    if (Number.isNaN(date.getTime())) {
+        return dateValue.slice(0, 10);
+    }
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
 export function getTrendData<T extends { date: string }>(
     checkIns: T[],
     view: OverviewPeriod,
@@ -16,7 +32,8 @@ export function getTrendData<T extends { date: string }>(
         if (value === null) {
             return result;
         }
-        const period = view === 'year' ? item.date.slice(0, 7) : item.date.slice(0, 10);
+        const localDate = getLocalDateKey(item.date);
+        const period = view === 'year' ? localDate.slice(0, 7) : localDate;
         const group = result[period] ?? { total: 0, count: 0 };
         group.total += value;
         group.count += 1;
@@ -24,7 +41,7 @@ export function getTrendData<T extends { date: string }>(
         return result;
     }, {});
 
-    return Object.entries(groups).map(([period, { total, count }]) => ({
+    return Object.entries(groups).sort(([first], [second]) => first.localeCompare(second)).map(([period, { total, count }]) => ({
         value: Number((total / count).toFixed(1)),
         label: view === 'year'
             ? new Date(Number(period.slice(0, 4)), Number(period.slice(5, 7)) - 1, 1)

@@ -442,32 +442,32 @@ export default function Analysis() {
 
                 const response = error.context;
                 console.log("Supabase HTTP status:", response.status);
-                console.log("Supabase response context:", response);
-                
                 let details = "";
 
-                if (response instanceof Response) {
+                try {
+                    const body = await response.clone().text();
+                    if (body) {
+                        try {
+                            const payload: unknown = JSON.parse(body);
 
-                    const body = await response.text();
-                    try {
-                        const payload: unknown = JSON.parse(body);
-
-                        if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
-                            
-                            details = payload.error;
-                            if ("upstreamStatus" in payload && typeof payload.upstreamStatus === "number") {
-                                details += ` (Gemini HTTP ${payload.upstreamStatus})`;
+                            if (payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string") {
+                                details = payload.error;
+                                if ("upstreamStatus" in payload && typeof payload.upstreamStatus === "number") {
+                                    details += ` (Gemini HTTP ${payload.upstreamStatus})`;
+                                }
+                            } else {
+                                details = body;
                             }
-                        } else {
+                        } catch {
                             details = body;
                         }
-                    } catch {
-                        details = body;
                     }
+                } catch (bodyError) {
+                    console.log("Could not read Supabase error response body:", bodyError);
                 }
 
                 throw new Error(
-                    `${error.message} (${response instanceof Response ? response.status : "unknown"})` +
+                    `${error.message} (${response.status}${response.statusText ? ` ${response.statusText}` : ""})` +
                     `${details ? `: ${details}` : ""}`,
                 );
             }
@@ -517,6 +517,10 @@ export default function Analysis() {
         contentContainerStyle={style.contentContainer}
         indicatorStyle='white'
     >
+        <Text style={[style.header, { marginBottom: -10 }]}>Stress Analysis</Text>
+        <Text style={[style.header, { fontSize: 16, fontWeight: 'normal' }]}>
+            The AI Analysis provides a general analysis of your stress. It does not diagnose medical or mental health conditions.
+        </Text>
 
         <Text style={style.title}>Would you like to analyze your stress?</Text>
 

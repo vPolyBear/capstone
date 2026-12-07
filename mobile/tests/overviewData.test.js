@@ -24,4 +24,14 @@ describe('Overview trend data', () => {
       { label: expectedJanuaryLabel, value: 5.7 },
     ]);
   });
+
+  test('groups timezone-aware timestamps by their local calendar date', () => {
+    const lateLocalDate = new Date(2026, 0, 3, 23, 30).toISOString();
+
+    expect(getTrendData(
+      [{ date: lateLocalDate, stress: 7 }],
+      'month',
+      (checkIn) => checkIn.stress,
+    )).toEqual([{ label: '03', value: 7 }]);
+  });
 });
