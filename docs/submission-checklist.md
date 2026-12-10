@@ -4,7 +4,7 @@ Copy this into your repository as `docs/submission-checklist.md`, fill in the **
 **Evidence** columns, and check nothing off until you have *looked at the file*. A checkbox
 ticked from memory is a lie you are telling yourself on the most expensive day of the course.
 
-Repository: `<owner>/<repo>`  ·  Tag submitted: `<vX.Y.Z>`  ·  Commit: `<full 40-char SHA>`
+Repository: `Katherine Spencer / https://github.com/vPolyBear/capstone.git`  ·  Tag submitted: `v1.0.1`  ·  Commit: `<full 40-char SHA>`
 
 ---
 
@@ -58,9 +58,9 @@ Repository: `<owner>/<repo>`  ·  Tag submitted: `<vX.Y.Z>`  ·  Commit: `<full 
 2. **Tag.** Annotated tag on the exact commit you are submitting, then push the tag:
 
    ```
-   git tag -a vX.Y.Z -m "Capstone final submission"
-   git push origin vX.Y.Z
-   git rev-parse vX.Y.Z^{commit}
+   git tag -a v1.0.1 -m "Capstone final submission"
+   git push origin v1.0.1
+   git rev-parse v1.0.1^{commit}
    ```
 
 3. **Submit.** Paste the submission block — repository URL, tag, full commit SHA, the
@@ -68,15 +68,14 @@ Repository: `<owner>/<repo>`  ·  Tag submitted: `<vX.Y.Z>`  ·  Commit: `<full 
 
 ---
 
-## Submission block template
+## Submission block
 
 ```
-Repository:   https://github.com/<owner>/<repo>
-Tag:          vX.Y.Z
+Repository:   https://github.com/vPolyBear/capstone.git
+Tag:          v1.0.1
 Commit SHA:   <40 hex characters>
-Access:       public  |  <grader-username> invited and accepted on <date>
-Runs on:      <OS/runtime you verified> — clean-machine test <date>, by <tester>
-Known gaps:   <the Must-level things that do not work, by requirement ID, or "none">
-Integrity:    I wrote or directly supervised every line in this repository. My use of AI
-              assistance is disclosed in docs/ai-usage.md. — <your name>, <date>
+Access:       public
+Runs on:      iOS iPhone 11 Pro in Expo Go — clean-machine test 2026-12-10, by Katherine Spencer
+Known gaps:   FR-AIA-01 (AC-1 & AC-2), FR-AIA-04 (AC-1 & AC-2), NFR-PERF-01, NFR-AVA-01, The only gap in these requirements is that the AI part of the AI Analysis can take longer than 25 seconds so this then causes other parts to technically fail because then those would also take longer. 
+Integrity:    I wrote or directly supervised every line in this repository. My use of AI assistance is disclosed in docs/ai-usage.md. — Katherine Spencer, 2026-12-10
 ```

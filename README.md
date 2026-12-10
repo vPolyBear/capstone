@@ -15,7 +15,9 @@ The project idea is a stress management app that aims to help individuals deal w
 
 ## Run it
 
-Install Node.js 22.16.0, npm, and Expo Go on your iPhone. For Windows use Git Bash for the commands below.
+Ensure that Node.js is 22.13.0 or newer as Node.js 22.16.0 is the version that this project was tested with, npm, and Expo Go on your iPhone. You can check what version Node.js is by entering this `node --version` in the terminal
+
+Download Node.js from nodejs.org/en/download.
 
 Install Commands
 
@@ -42,14 +44,32 @@ Run this from the `mobile/` directory. `./script/setup` checks that both values 
 
 Keep the Google API key used by the Edge Function in Supabase's server-side function secrets. Never put it in this file or commit it. The `.env` file is ignored by Git.
 
-From the `mobile/` root, install dependencies and start Expo:
+From the `mobile/` root, install dependencies:
 
 ```bash
 ./script/setup
-./script/start
 ```
 
 - `setup` checks the Supabase settings and installs the locked dependencies. `lint` checks TypeScript.
+
+
+How to create an Expo account and sign in:
+    1. Create your account by opening expo.dev/signup then use your prefered account to create an account a user name, then create a Expo Go call the Expo project `mobile`
+    2. Then sign in on your iPhone then install Expo Go from the App Store then log into Expo Go with the account you just made 
+    3. Then also sign in on your computer and in mobile run:
+
+```bash
+npx expo login
+npx expo whoami
+```
+- Follow the prompts that to log in, accept with y and entering(continuing) if prompted with choosing SDK 58. `npx expo whoami` should also print your Expo username.
+
+From the `mobile/` root, start Expo:
+
+```bash
+./script/start
+```
+
 - `start` launches the Expo development server in tunnel mode; scan the QR code with Expo Go on your iPhone. Tunnel mode can help when the phone cannot connect over the local network. On the app's first launch, it creates the local SQLite database and applies migrations. In Expo Go/development, it adds one sample check-in if the database has no check-ins; later launches do not add another sample. The installable preview build does not include development sample data.
 
 To check the iOS JavaScript bundle locally, run this from `mobile/`:
@@ -95,7 +115,7 @@ App Images: docs\img
 
 | Requirement | Version built and tested on | Check it with | What breaks without it |
 |---|---|---|---|
-| Node.js | v22.16.0 | `node --version` | Typescript and Javascript wouldn't run properly  |
+| Node.js | v22.13.0 minimum; tested on v22.16.0 | `node --version` | mobile\script(s) may require newer the Node.js |
 | npm | 10.9.2 | `npm --version` | Couldn't install any packages |
 | Git | 2.51.0.windows.1 | `git --version` | Could not be cloned |
 | Expo CLI | 58.1.19 | `npx expo --version` | The app could not build or start |
@@ -150,8 +170,7 @@ Never commit `.env`. Placeholder values only in this file and in `.env.example`.
 ./script/start
 ```
 
-Expected: the setup commands success lines are these
-- found 0 vulnerabilities
+Expected: setup completes and prints that it is complete and that it found 0 vulnerabilities.
 - Setup complete. Run ./script/start to open the app.
 - Expo SQLite creates the device database, applies migrations, and seeds development data on first app launch.
 
@@ -201,7 +220,8 @@ capstone/
 |---|---|---|
 | Supabase URL and ANON Key missing | Didn't input it in or can't find it | Copy the .env.example into the .env, Go to Supabase.com, create a project, go into the project, open the left hand bar, open `Project Settings` and from `General` the `Project ID`, add it in to the `your-project` spot in the URL keep the rest the same, then go back to the Supabase page and instead on in General go to API Keys and copy the `Publishable Key` and insert it into the `your-anon-key` spot in the `ANON Key` |
 | Edge Function is missing or out of date | Didn't input it, update it, or deploy it | Go to `mobile\supabase\functions\sendAnalysis\index.ts` and copy the code in it, then go to Supabase.com, go into the project, then open the left hand bar, open `Edge Functions` and either deploy new function `Via Editor` or open existing one, copy and paste new copy or original code and hit deploy |
-| Expo Go isn't connecting | Phone isn't able to connect or not starting the app properly | Retry internet connection, click Try Again in Expo Go or Ctrl + C on the computer and restart it, and ensure the command `npx expo start --tunnel` is being used OR If this doesn't work use npx expo start --go --tunnel and ensure you click s so your in Expo Go not the development build and open the app by going to Expo Go then clicking on the development server after the app starts |
+| Expo Go isn't connecting | Phone isn't able to connect or not starting the app properly or your not logged in | Retry internet connection, click Try Again in Expo Go or Ctrl + C on the computer and restart it, and ensure the command `npx expo start --tunnel` is being used OR If this doesn't work use npx expo start --go --tunnel and ensure you click s so your in Expo Go not the development build and open the app by going to Expo Go then clicking on the development server after the app starts, or ensure you made an expo go account and logged into it on both your iPhone and computer |
+| Expo Go throws an erro | Expo Go is out of date | Run npx expo install --check and enter y as long as you know it won't break anything (if it says breaking change) then after run npm audit to ensure no vulnerbilities appeared as it should output 'found 0 vulnerabilities' when good and for npx expo install --check it should output 'Dependencies are up to date' when good |
 
 
 ### Extra Variable Documentation
