@@ -19,7 +19,7 @@ The run sheet is the contract with the clock. Minutes must sum to 30:00 or less.
 | 4 | Architecture pictures and The Data Model | 3.0 | 10:00 | 8–9 | "3 diagrams, Context shows the outside interaction link, Container shows the overall struture for how the containers link and communicate, and Component highlights each of the main features" | KEEP |
 | 5 | Two decisions that mattered | 3.0 | 13:00 | 10–12 | "ADR-0002: Relational database that is easier for me to store and retrieve simple data locally. Works with Expo/ React Native." | CUT ADR-0004 |
 | 6 | Live demo | 7.0 | 20:00 | 13 | "Each of the MUST functional requirements are essentially fulfilled through each of the pages you'll see." | KEEP |
-| 7 | Verification | 1.5 | 21:30 | 14–16 | "There were 85 Total tests and 84 of them passed 1 was skipped because the hostile dataset test wasn't checked to be active." | KEEP |
+| 7 | Verification | 1.5 | 21:30 | 14–16 | "There were 86 Total tests and 85 of them passed 1 was skipped because the hostile dataset test wasn't checked to be active." | KEEP |
 | 8 | Defect + What did not get done | 3.5 | 25:00 | 17 | "Everything got done except for getting the AI Analysis to produce a response within 25 seconds." | KEEP |
 | 9 | Honest Hours + Next 240 hours | 1.5 | 26:30 | 18 | "I under-estimated just how much work was needed weekly in order to complete each Milestone." | CUT |
 | 10 | Questions | 3.5 | 30:00 | 19–20 | — | KEEP |

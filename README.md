@@ -177,7 +177,7 @@ To stop the app press Ctrl + C the to build do this command:
 ```
 The lint command is expected to pass with no errors
 
-The Tests results Expect: 9 passed, 9 total tests, 78 passing, 1 skipped, about 17.6 seconds.
+The Tests results Expect: 9 passed, 9 total tests, 85 passing, 1 skipped, about 5.47 seconds.
 Known failing/skipped tests and why: 0 failing, 1 Skipped: "hostile dataset entries persist exactly through the Journal screen and SQLite"
 
 Then the smoke test is expected to return: SMOKE PASS: SQLite database verified (tense).
