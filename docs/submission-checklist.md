@@ -4,7 +4,7 @@ Copy this into your repository as `docs/submission-checklist.md`, fill in the **
 **Evidence** columns, and check nothing off until you have *looked at the file*. A checkbox
 ticked from memory is a lie you are telling yourself on the most expensive day of the course.
 
-Repository: `Katherine Spencer / https://github.com/vPolyBear/capstone.git`  ·  Tag submitted: `v1.0.1`  ·  Commit: `<full 40-char SHA>`
+Repository: `Katherine Spencer / https://github.com/vPolyBear/capstone.git`  ·  Tag submitted: `v1.0.1`  ·  Commit: `f2d59d3a8d2bde925b77820cb7d46b8661894ba6`
 
 ---
 
@@ -73,7 +73,7 @@ Repository: `Katherine Spencer / https://github.com/vPolyBear/capstone.git`  · 
 ```
 Repository:   https://github.com/vPolyBear/capstone.git
 Tag:          v1.0.1
-Commit SHA:   <40 hex characters>
+Commit SHA:   f2d59d3a8d2bde925b77820cb7d46b8661894ba6
 Access:       public
 Runs on:      iOS iPhone 11 Pro in Expo Go — clean-machine test 2026-12-10, by Katherine Spencer
 Known gaps:   FR-AIA-01 (AC-1 & AC-2), FR-AIA-04 (AC-1 & AC-2), NFR-PERF-01, NFR-AVA-01, The only gap in these requirements is that the AI part of the AI Analysis can take longer than 25 seconds so this then causes other parts to technically fail because then those would also take longer. 
